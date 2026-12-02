@@ -1,0 +1,219 @@
+// Modelo de datos de Capacita (PostgreSQL).
+// Cubre los 7 módulos del Informe Maestro: autenticación, exploración,
+// inscripción y pago, certificación y valoración, gestión, seguimiento y administración.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Rol {
+  PARTICIPANTE
+  CAPACITADOR
+  ADMINISTRADOR
+}
+
+enum EstadoCapacitacion {
+  BORRADOR
+  PUBLICADA
+  OCULTA
+}
+
+enum Nivel {
+  BASICO
+  INTERMEDIO
+  AVANZADO
+}
+
+// El informe habla de "capacitadores, empresas e instituciones": el perfil público distingue ambos casos.
+enum TipoOrganizador {
+  PERSONA
+  INSTITUCION
+}
+
+enum EstadoInscripcion {
+  PENDIENTE   // solicitada, pago por confirmar
+  CONFIRMADA  // cupo asegurado
+  CANCELADA
+}
+
+enum EstadoPago {
+  PENDIENTE
+  COMPLETADO
+  REEMBOLSADO
+}
+
+model Usuario {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  nombres      String
+  apellidos    String
+  passwordHash String
+  rol          Rol
+  creadoEn     DateTime @default(now())
+
+  // Perfil público del capacitador (solo se usa con rol CAPACITADOR).
+  tipoOrganizador    TipoOrganizador @default(PERSONA)
+  nombreOrganizacion String?         // con tipo INSTITUCION es el nombre que se muestra en lugar del personal
+  biografia          String?
+  foto               String?         // nombre del archivo de la foto o logo (backend/uploads/perfiles)
+
+  capacitaciones     Capacitacion[]
+  inscripciones      Inscripcion[]
+  tokensRecuperacion TokenRecuperacion[]
+  favoritos          Favorito[]
+
+  @@map("usuarios")
+}
+
+// Enlaces de recuperación de contraseña (HU-04). Se guarda solo el hash del token (si alguien lee
+// la base, no puede usar los enlaces); cada enlace vence y es de un solo uso.
+model TokenRecuperacion {
+  id        Int       @id @default(autoincrement())
+  usuarioId Int
+  tokenHash String    @unique
+  expiraEn  DateTime
+  usadoEn   DateTime?
+  creadoEn  DateTime  @default(now())
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@map("tokens_recuperacion")
+}
+
+model Capacitacion {
+  id              Int                @id @default(autoincrement())
+  organizadorId   Int
+  nombre          String
+  descripcion     String
+  temario         String?
+  // Ficha enriquecida (todo opcional).
+  resumen             String?            // una línea (máx. 140) que se muestra en la tarjeta del catálogo
+  requisitos          String?            // un requisito por línea
+  incluye             String?            // qué incluye, uno por línea
+  invitados           Json               @default("[]") // [{ nombre, cargo, descripcion }]
+  preguntasFrecuentes Json               @default("[]") // [{ pregunta, respuesta }]
+  categoria       String?          // chips del catálogo: Tecnología, Gestión, Seguridad, Diseño…
+  tema            String?            // desplegable "Tema" del catálogo
+  nivel           Nivel              @default(BASICO)
+  direccion       String             // modalidad principal: presencial
+  ciudad          String?            // para filtrar el catálogo por zona (opcional; "Cusco", "Lima"…)
+  latitud         Float?
+  longitud        Float?
+  capacidadMaxima Int
+  precio          Decimal            @db.Decimal(10, 2)
+  portada         String?            // nombre del archivo de la imagen de portada (backend/uploads/portadas)
+  estado          EstadoCapacitacion @default(BORRADOR)
+  creadoEn        DateTime           @default(now())
+
+  organizador   Usuario       @relation(fields: [organizadorId], references: [id])
+  sesiones      Sesion[]
+  inscripciones Inscripcion[]
+  favoritos     Favorito[]
+
+  @@index([estado])
+  @@map("capacitaciones")
+}
+
+// Capacitaciones que un participante guardó para ver después. Se borran junto con el usuario o el curso.
+model Favorito {
+  usuarioId      Int
+  capacitacionId Int
+  creadoEn       DateTime @default(now())
+
+  usuario      Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  capacitacion Capacitacion @relation(fields: [capacitacionId], references: [id], onDelete: Cascade)
+
+  @@id([usuarioId, capacitacionId])
+  @@index([capacitacionId])
+  @@map("favoritos")
+}
+
+// Fecha y horario de una capacitación (puede tener varias sesiones).
+model Sesion {
+  id             Int      @id @default(autoincrement())
+  capacitacionId Int
+  inicio         DateTime
+  fin            DateTime
+  titulo         String?  // tema de esa sesión (agenda)
+
+  capacitacion Capacitacion @relation(fields: [capacitacionId], references: [id], onDelete: Cascade)
+  asistencias  Asistencia[]
+
+  @@map("sesiones")
+}
+
+model Inscripcion {
+  id             Int               @id @default(autoincrement())
+  usuarioId      Int
+  capacitacionId Int
+  estado         EstadoInscripcion @default(PENDIENTE)
+  creadaEn       DateTime          @default(now())
+
+  usuario      Usuario       @relation(fields: [usuarioId], references: [id])
+  capacitacion Capacitacion  @relation(fields: [capacitacionId], references: [id])
+  pago         Pago?
+  asistencias  Asistencia[]
+  certificado  Certificado?
+  valoracion   Valoracion?
+
+  // Un participante no puede inscribirse dos veces a la misma capacitación.
+  @@unique([usuarioId, capacitacionId])
+  @@map("inscripciones")
+}
+
+// Los pagos son simulados: no hay pasarela real integrada (decisión del informe).
+model Pago {
+  id            Int        @id @default(autoincrement())
+  inscripcionId Int        @unique
+  monto         Decimal    @db.Decimal(10, 2)
+  estado        EstadoPago @default(PENDIENTE)
+  metodo        String?
+  referencia    String?    // por ejemplo, número de comprobante
+  creadoEn      DateTime   @default(now())
+
+  inscripcion Inscripcion @relation(fields: [inscripcionId], references: [id], onDelete: Cascade)
+
+  @@map("pagos")
+}
+
+model Asistencia {
+  id            Int     @id @default(autoincrement())
+  inscripcionId Int
+  sesionId      Int
+  presente      Boolean @default(false)
+
+  inscripcion Inscripcion @relation(fields: [inscripcionId], references: [id], onDelete: Cascade)
+  sesion      Sesion      @relation(fields: [sesionId], references: [id], onDelete: Cascade)
+
+  @@unique([inscripcionId, sesionId])
+  @@map("asistencias")
+}
+
+model Certificado {
+  id                 Int      @id @default(autoincrement())
+  inscripcionId      Int      @unique
+  codigoVerificacion String   @unique // permite la verificación pública (RF-17)
+  emitidoEn          DateTime @default(now())
+
+  inscripcion Inscripcion @relation(fields: [inscripcionId], references: [id], onDelete: Cascade)
+
+  @@map("certificados")
+}
+
+model Valoracion {
+  id            Int      @id @default(autoincrement())
+  inscripcionId Int      @unique
+  puntuacion    Int      // 1 a 5, validado en la API
+  comentario    String?
+  creadaEn      DateTime @default(now())
+
+  inscripcion Inscripcion @relation(fields: [inscripcionId], references: [id], onDelete: Cascade)
+
+  @@map("valoraciones")
+}

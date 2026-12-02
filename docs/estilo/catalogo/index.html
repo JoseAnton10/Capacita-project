@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capacita · Capacitaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="app">
+  <aside class="sidebar">
+    <div>
+      <div class="logo">
+        <span class="logo-box"><img src="assets/logo.png" alt=""></span>
+        <span>Capacita</span>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item active" href="#">
+          <span class="nav-icon grid-icon"></span>
+          <span>Capacitaciones</span>
+        </a>
+        <a class="nav-item" href="#">
+          <span class="nav-icon user-icon"></span>
+          <span>Mi perfil</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="role-card">
+      <span>Rol activo</span>
+      <strong>Estudiante</strong>
+    </div>
+  </aside>
+
+  <section class="main">
+    <header class="topbar">
+      <h3>Hola, Ana</h3>
+      <button class="user-chip" type="button">
+        <span class="avatar">AQ</span>
+        <span class="user-copy">
+          <strong>Ana Quispe</strong>
+          <small>Estudiante</small>
+        </span>
+        <span class="chev">⌄</span>
+      </button>
+    </header>
+
+    <section class="content">
+      <div class="page-head">
+        <div>
+          <h1>Capacitaciones</h1>
+          <p>Explora el catálogo y encuentra la formación ideal para ti.</p>
+        </div>
+        <span class="count">6 capacitaciones</span>
+      </div>
+
+      <label class="search">
+        <span class="search-icon"></span>
+        <input id="search" type="search" placeholder="Buscar por nombre, tema o categoría">
+      </label>
+
+      <div class="filters">
+        <div class="chips">
+          <button type="button" class="chip active" data-cat="Todas">Todas</button>
+          <button type="button" class="chip" data-cat="Tecnología">Tecnología</button>
+          <button type="button" class="chip" data-cat="Gestión">Gestión</button>
+          <button type="button" class="chip" data-cat="Seguridad">Seguridad</button>
+          <button type="button" class="chip" data-cat="Diseño">Diseño</button>
+        </div>
+
+        <div class="dropdowns">
+          <select id="topic">
+            <option>Tema</option>
+            <option>Programación</option>
+            <option>Proyectos</option>
+            <option>Seguridad</option>
+            <option>UX/UI</option>
+          </select>
+          <select id="level">
+            <option>Nivel</option>
+            <option>Básico</option>
+            <option>Intermedio</option>
+            <option>Avanzado</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="course-grid" id="courseGrid">
+        <article class="course-card" data-cat="Tecnología" data-level="Avanzado">
+          <div class="cover cover-tech">
+            <span class="tag">Tecnología</span>
+            <span class="cover-icon icon-chart"></span>
+          </div>
+          <div class="card-body">
+            <h2>Análisis de Datos con Python</h2>
+            <div class="teacher"><span class="mini-avatar">JS</span><span>Dr. Jorge Salas</span></div>
+            <div class="meta"><span>◷ 32 h</span><span class="pill">Avanzado</span></div>
+            <button class="secondary">Ver detalles <span>→</span></button>
+          </div>
+        </article>
+
+        <article class="course-card" data-cat="Gestión" data-level="Intermedio">
+          <div class="cover cover-management">
+            <span class="tag">Gestión</span>
+            <span class="cover-icon icon-bars"></span>
+          </div>
+          <div class="card-body">
+            <h2>Gestión de Proyectos Ágiles</h2>
+            <div class="teacher"><span class="mini-avatar">LP</span><span>Dra. Lucía Paredes</span></div>
+            <div class="meta"><span>◷ 16 h</span><span class="pill">Intermedio</span></div>
+            <button class="secondary">Ver detalles <span>→</span></button>
+          </div>
+        </article>
+
+        <article class="course-card" data-cat="Seguridad" data-level="Intermedio">
+          <div class="cover cover-security">
+            <span class="tag">Seguridad</span>
+            <span class="cover-icon icon-shield"></span>
+          </div>
+          <div class="card-body">
+            <h2>Ciberseguridad para Equipos</h2>
+            <div class="teacher"><span class="mini-avatar">MH</span><span>Ing. Mario Huamán</span></div>
+            <div class="meta"><span>◷ 20 h</span><span class="pill">Intermedio</span></div>
+            <button class="secondary">Ver detalles <span>→</span></button>
+          </div>
+        </article>
+
+        <article class="course-card" data-cat="Diseño" data-level="Básico">
+          <div class="cover cover-design">
+            <span class="tag">Diseño</span>
+            <span class="cover-icon icon-layout"></span>
+          </div>
+          <div class="card-body">
+            <h2>Diseño UX/UI desde Cero</h2>
+            <div class="teacher"><span class="mini-avatar">VR</span><span>Mg. Valeria Rojas</span></div>
+            <div class="meta"><span>◷ 18 h</span><span class="pill">Básico</span></div>
+            <button class="secondary">Ver detalles <span>→</span></button>
+          </div>
+        </article>
+
+        <article class="course-card" data-cat="Tecnología" data-level="Avanzado">
+          <div class="cover cover-tech">
+            <span class="tag">Tecnología</span>
+            <span class="cover-icon icon-layout"></span>
+          </div>
+          <div class="card-body">
+            <h2>Flutter Avanzado: Arquitectura</h2>
+            <div class="teacher"><span class="mini-avatar">CM</span><span>Mg. Carlos Mamani</span></div>
+            <div class="meta"><span>◷ 28 h</span><span class="pill">Avanzado</span></div>
+            <button class="secondary">Ver detalles <span>→</span></button>
+          </div>
+        </article>
+
+        <article class="course-card" data-cat="Tecnología" data-level="Básico">
+          <div class="cover cover-tech">
+            <span class="tag">Tecnología</span>
+            <span class="cover-icon icon-code"></span>
+          </div>
+          <div class="card-body">
+            <h2>Fundamentos de Desarrollo Web</h2>
+            <div class="teacher"><span class="mini-avatar">AQ</span><span>Ing. Alberto Quispe</span></div>
+            <div class="meta"><span>◷ 24 h</span><span class="pill">Básico</span></div>
+            <button class="secondary">Ver detalles <span>→</span></button>
+          </div>
+        </article>
+      </div>
+
+      <div class="empty" id="emptyState" hidden>
+        <div class="empty-icon">⌕</div>
+        <h2>No encontramos capacitaciones</h2>
+        <p>Prueba con otros términos o filtros.</p>
+      </div>
+    </section>
+  </section>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
